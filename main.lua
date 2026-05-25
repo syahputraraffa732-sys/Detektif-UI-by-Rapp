@@ -1,29 +1,26 @@
--- SCRIPT DETEKTIF UI (JALANKAN DI EXECUTOR WAVE)
-local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+-- SCRIPT DETEKTIF AUDIO ADOPT ME BY RAPP
+print("--- MEMULAI PEMINDAIAN AUDIO ---")
 
-print("--- MEMULAI PEMINDAIAN UI ADOPT ME ---")
-for _, v in pairs(playerGui:GetDescendants()) do
-    -- Kita cari elemen teks yang mengandung kata trade
-    if v:IsA("TextLabel") and v.Visible and v.Text:lower():find("trade") then
-        print("KETEMU TEKS: " .. v.Text)
-        print("Nama Objek Teks: " .. v.Name)
-        print("Nama Induk (Parent): " .. v.Parent.Name)
-        if v.Parent.Parent then
-            print("Nama Kakek Induk (Grandparent): " .. v.Parent.Parent.Name)
-        end
-        print("-----------------------------------")
-    end
-    
-    -- Kita cari tombol aktif yang warnanya hijau khas Adopt Me
-    if (v:IsA("TextButton") or v:IsA("ImageButton")) and v.Visible then
-        local warna = v.BackgroundColor3
-        if warna.G > 0.5 and warna.R < 0.5 then
-            print("KETEMU TOMBOL HIJAU POCO!")
-            print("Nama Tombol: " .. v.Name)
-            print("Teks di Tombol (jika ada): " .. (v:SetAttribute("Text") or "Tidak ada teks"))
-            print("Parent Tombol: " .. v.Parent.Name)
-            print("-----------------------------------")
+-- Fungsi untuk memantau suara yang berbunyi
+local function pantauSuara(lokasi, namaLokasi)
+    for _, sound in pairs(lokasi:GetDescendants()) do
+        if sound:IsA("Sound") then
+            sound:GetPropertyChangedSignal("IsPlaying"):Connect(function()
+                if sound.IsPlaying then
+                    print("🎵 SUARA TERDETEKSI BERMAIN!")
+                    print("Nama Audio: " .. sound.Name)
+                    print("ID Sound (AssetID): " .. sound.SoundId)
+                    print("Jalur (Path): game." .. namaLokasi .. " -> " .. sound:GetFullName())
+                    print("-----------------------------------")
+                end
+            end)
         end
     end
 end
-print("--- PEMINDAIAN SELESAI ---")
+
+-- Pindai di tempat-tempat potensial
+pcall(function() pantauSuara(game:GetService("SoundService"), "SoundService") end)
+pcall(function() pantauSuara(game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"), "Players.LocalPlayer.PlayerGui") end)
+pcall(function() pantauSuara(workspace, "workspace") end)
+
+print("--- PEMINDAIAN AKTIF! SILAKAN KIRIM TRADE ---")
